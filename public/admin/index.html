@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#070f1e" />
+  <meta name="robots" content="noindex" />
+  <title>Tam-Tam Connect — Administration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+
+  <!-- Connexion -->
+  <div class="login" id="login" hidden>
+    <form class="login__card" id="login-form">
+      <div class="login__brand">
+        <span class="mark">TT</span>
+        <div>
+          <h1>Tam-Tam Connect</h1>
+          <p>Espace d'administration</p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required />
+      </div>
+      <p class="error" id="login-error" hidden></p>
+      <button class="btn btn--primary btn--block" type="submit">Se connecter</button>
+    </form>
+  </div>
+
+  <!-- Application -->
+  <div class="app" id="app" hidden>
+    <aside class="sidebar">
+      <div class="sidebar__brand">
+        <span class="mark">TT</span>
+        <span>Tam-Tam Connect</span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button type="button" data-view="dashboard">Tableau de bord</button>
+        <button type="button" data-view="zones">Zones</button>
+        <button type="button" data-view="plans">Forfaits</button>
+        <button type="button" data-view="tickets">Tickets</button>
+        <button type="button" data-view="sessions">Sessions</button>
+        <button type="button" data-view="users" data-admin-only>Utilisateurs</button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__user">
+          <strong id="user-name">—</strong>
+          <span id="user-role">—</span>
+        </div>
+        <button class="btn btn--ghost btn--sm" type="button" id="logout">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 id="view-title">Tableau de bord</h1>
+        <div class="topbar__actions">
+          <button class="btn btn--ghost btn--sm" type="button" id="change-password">Mot de passe</button>
+          <a class="link" href="/" target="_blank" rel="noopener">Voir le portail ↗</a>
+        </div>
+      </header>
+      <section id="view" class="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <!-- Formulaire générique -->
+  <dialog class="modal" id="modal">
+    <form method="dialog" id="modal-form">
+      <h2 id="modal-title"></h2>
+      <div id="modal-body"></div>
+      <p class="error" id="modal-error" hidden></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" id="modal-cancel">Annuler</button>
+        <button type="submit" class="btn btn--primary" id="modal-submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirmation -->
+  <dialog class="modal" id="confirm">
+    <form method="dialog" id="confirm-form">
+      <h2 id="confirm-title">Confirmer</h2>
+      <p class="modal__text" id="confirm-text"></p>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" id="confirm-cancel">Annuler</button>
+        <button type="submit" class="btn btn--danger" id="confirm-ok">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

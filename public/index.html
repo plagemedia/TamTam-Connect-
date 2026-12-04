@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#070f1e" />
+  <meta name="description" content="Portail captif Tam-Tam Hotspot G-B à Grand-Bassam : forfaits Wi-Fi prépayés, TamTam TV, Radio et TamTam+." />
+  <title>Tam-Tam Hotspot G-B — Portail Captif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="page">
+
+    <!-- En-tête : marque et état du réseau -->
+    <header class="header">
+      <div class="header__brand">
+        <div class="logo" aria-hidden="true">TT</div>
+        <div>
+          <h1 class="header__title">Tam-Tam Hotspot G-B</h1>
+          <p class="header__tagline">Wi-Fi prépayé à Grand-Bassam — TV, radio et films inclus</p>
+        </div>
+      </div>
+      <div class="header__meta">
+        <span class="badge">SSID <strong id="zone-ssid">TamTam_GB</strong></span>
+        <span class="badge badge--online"><span class="badge__dot"></span>Réseau actif</span>
+      </div>
+    </header>
+
+    <!-- Informations réseau -->
+    <ul class="stats">
+      <li class="stats__item">
+        <span class="stats__label">Débit</span>
+        <span class="stats__value">Jusqu'à 50 Mbps</span>
+      </li>
+      <li class="stats__item">
+        <span class="stats__label">Forfaits</span>
+        <span class="stats__value" id="zone-plans">200 · 500 · 1000 FCFA</span>
+      </li>
+      <li class="stats__item">
+        <span class="stats__label">Paiement</span>
+        <span class="stats__value">Mobile Money</span>
+      </li>
+    </ul>
+
+    <main class="layout">
+
+      <!-- 1. Les offres -->
+      <section class="offers" aria-labelledby="offers-title">
+        <div class="section-head">
+          <h2 id="offers-title" class="section-head__title">Choisissez votre forfait</h2>
+          <p class="section-head__hint">Activation immédiate après paiement</p>
+        </div>
+
+        <div class="offers__grid" id="plans" aria-live="polite">
+          <p class="plans-empty">Chargement des forfaits…</p>
+        </div>
+
+        <p class="note"><strong>Info technique :</strong> les vitesses indiquées sont des maxima théoriques ; l'expérience réelle dépend du nombre d'utilisateurs et de la couverture réseau.</p>
+      </section>
+
+      <!-- 2. Sélection et paiement, juste sous les offres -->
+      <section class="checkout" aria-label="Votre sélection et le paiement">
+        <div class="panel">
+          <h2 class="panel__title">Votre sélection</h2>
+          <p id="summary" class="panel__text">Aucun forfait sélectionné.</p>
+        </div>
+
+        <div class="panel panel--payment">
+          <h2 class="panel__title">Connexion en un clic</h2>
+          <p class="panel__text">Saisissez votre numéro Mobile Money puis confirmez le paiement.</p>
+          <div class="pay">
+            <input id="phone" class="pay__input" type="tel" inputmode="tel" placeholder="Numéro Mobile" aria-label="Numéro Mobile Money" />
+            <button class="btn btn--primary" type="button" id="pay-button">Payer</button>
+          </div>
+          <p class="form-error" id="form-error" hidden></p>
+          <div class="result" id="result" hidden></div>
+        </div>
+      </section>
+
+      <!-- 3. Services et support -->
+      <div class="lower">
+        <section class="services" aria-labelledby="services-title">
+          <div class="section-head section-head--tight">
+            <h2 id="services-title" class="section-head__title">Services TamTam</h2>
+            <span class="badge">Terminal <strong>GB-01</strong></span>
+          </div>
+
+          <div class="services__grid">
+            <button class="service" type="button" data-service="tv">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 4V2"/></svg>
+              <span class="service__name">TamTam TV</span>
+              <span class="service__sub">Chaînes en direct</span>
+            </button>
+
+            <button class="service" type="button" data-service="radio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></svg>
+              <span class="service__name">TamTam Radio</span>
+              <span class="service__sub">Écouter les stations</span>
+            </button>
+
+            <button class="service" type="button" data-service="ads">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v6H3z"/><path d="M7 10V6"/></svg>
+              <span class="service__name">Annonces</span>
+              <span class="service__sub">Infos et promos locales</span>
+            </button>
+
+            <button class="service" type="button" data-service="plus">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              <span class="service__name">TamTam+</span>
+              <span class="service__sub">Films, séries et VOD</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="support panel" aria-labelledby="support-title">
+          <h2 id="support-title" class="panel__title">Support</h2>
+          <div class="support__links">
+            <a class="support__link" href="tel:+2250556255450">+225 05 56 25 54 50</a>
+            <a class="support__link" href="mailto:ogoungbrkodjoripatrice@gmail.com">ogoungbrkodjoripatrice@gmail.com</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="footer">
+      © Tam-Tam Hotspot G-B — Conditions d'utilisation et politique de confidentialité disponibles sur demande.
+    </footer>
+  </div>
+
+  <script src="/portal.js"></script>
+</body>
+</html>

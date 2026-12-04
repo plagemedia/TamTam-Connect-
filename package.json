@@ -1,0 +1,29 @@
+{
+  "name": "tamtam-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plateforme de gestion des hotspots Wi-Fi Tam-Tam Connect — API Node.js et portail captif FastAPI",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "start:api": "node index.js",
+    "start:portal": "python -m uvicorn main:app --app-dir portal --host 0.0.0.0 --port ${PORTAL_PORT:-3000}",
+    "start:prod": "concurrently --kill-others --names api,portal \"PORT=3001 npm:start:api\" \"API_URL=http://127.0.0.1:3001 npm:start:portal\"",
+    "dev": "node --watch index.js",
+    "dev:portal": "python -m uvicorn main:app --app-dir portal --host 0.0.0.0 --port 3000 --reload --reload-dir portal",
+    "setup:portal": "python -m pip install -r portal/requirements.txt",
+    "test": "node --test",
+    "test:router": "node src/mikrotik.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^11.10.0",
+    "concurrently": "^9.2.5",
+    "cookie-session": "^2.1.1",
+    "express": "^4.21.2"
+  }
+}
