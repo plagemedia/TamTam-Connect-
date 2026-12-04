@@ -959,7 +959,7 @@ $('#view').addEventListener('click', async (event) => {
         });
         if (!result.ok) return toast(`Déconnexion impossible : ${result.error}`, true);
         toast(result.ended ? 'Session déconnectée et clôturée.' : 'Session routeur déconnectée.');
-        return loadRouterSessions(zoneId);
+        return navigate('sessions');
       }
 
       case 'new-user':
