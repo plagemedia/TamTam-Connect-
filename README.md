@@ -13,6 +13,12 @@ En production, les deux processus tournent séparément : le portail FastAPI exp
 le port public et relaie `/api/*` vers l'API Node (`API_URL`). `SESSION_SECRET`
 (16 caractères minimum) est obligatoire, sinon l'API refuse de démarrer.
 
+- `npm run start:prod` — lance les deux processus ensemble (API interne sur 3001,
+  portail public sur 3000, via `concurrently`).
+- `npm run setup:portal` — installe les dépendances Python du portail.
+- `npm run test:router` — teste la connexion au routeur configuré dans `.env`
+  (code de sortie 1 si le routeur est injoignable ou mal configuré).
+
 ## Interface du portail (Python)
 
 Le portail captif public est servi par `portal/` : FastAPI + Jinja2 pour le rendu,

@@ -11,11 +11,22 @@
 const { loadEnvFile, appConfig, assertConfig } = require('./src/config');
 
 const envLoaded = loadEnvFile();
+// Requis après le chargement de `.env` : la configuration MikroTik lit les
+// variables MIKROTIK_* au moment de la connexion, jamais avant.
+const routerConfig = require('./src/mikrotik-config');
 const config = assertConfig(appConfig());
 
 if (envLoaded) console.log('[config] variables chargées depuis .env');
 if (!process.env.ADMIN_PASSWORD) {
   console.warn('[config] ADMIN_PASSWORD absent : le mot de passe par défaut sera utilisé à la création du compte administrateur.');
+}
+
+// Une configuration partielle (hôte sans identifiants, par exemple) est
+// signalée avant toute tentative de connexion : le routeur n'est jamais
+// contacté avec des identifiants incomplets.
+const routerEnv = routerConfig.connectionInfo();
+if (routerEnv.configured && routerEnv.missing.length) {
+  console.warn(`[mikrotik] configuration incomplète : ${routerEnv.missing.join(', ')} absent(s) — connexion au routeur refusée.`);
 }
 
 const app = require('./app');

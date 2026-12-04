@@ -174,6 +174,27 @@ async function sendSessionCommand(zone, command, payload = {}) {
   return handler(zone, payload);
 }
 
+// Test manuel de la connexion : `node src/mikrotik.js` (ou `npm run test:router`).
+// Charge `.env`, puis vérifie le routeur configuré sans démarrer l'application.
+// Le mot de passe n'est jamais affiché ; le code de sortie vaut 1 en cas d'échec.
+if (require.main === module) {
+  require('./config').loadEnvFile();
+  const info = routerConfig.connectionInfo();
+  console.log(`[mikrotik] test de connexion ${info.protocol}://${info.host || '(hôte non configuré)'}:${info.port}`);
+  if (info.missing.length) {
+    console.error(`[mikrotik] variables manquantes dans .env : ${info.missing.join(', ')}`);
+  }
+  verifyConnection().then((result) => {
+    if (result.ok) {
+      console.log(`[mikrotik] OK — RouterOS ${result.version || 'version inconnue'} (${result.board || 'carte inconnue'}) sur ${result.host}:${result.port}`);
+      process.exitCode = 0;
+      return;
+    }
+    console.error(`[mikrotik] ÉCHEC — ${result.error}`);
+    process.exitCode = 1;
+  });
+}
+
 module.exports = {
   ping,
   verifyConnection,
