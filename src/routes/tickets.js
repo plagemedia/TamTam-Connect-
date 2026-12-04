@@ -51,8 +51,8 @@ router.post('/:id/revoke', async (req, res) => {
 
   let router = { configured: false };
   if (revoked.zone && revoked.zone.router_host) {
-    router = await mikrotik.removeHotspotUser(revoked.zone, revoked.ticket.code);
-    await mikrotik.disconnectUser(revoked.zone, revoked.ticket.code);
+    router = await mikrotik.sendSessionCommand(revoked.zone, 'remove', { code: revoked.ticket.code });
+    await mikrotik.sendSessionCommand(revoked.zone, 'disconnect', { code: revoked.ticket.code });
   }
   res.json({ ticket: revoked.ticket, router });
 });
@@ -66,8 +66,8 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 
   let router = { configured: false };
   if (zone && zone.router_host) {
-    router = await mikrotik.removeHotspotUser(zone, ticket.code);
-    await mikrotik.disconnectUser(zone, ticket.code);
+    router = await mikrotik.sendSessionCommand(zone, 'remove', { code: ticket.code });
+    await mikrotik.sendSessionCommand(zone, 'disconnect', { code: ticket.code });
   }
 
   res.json({ ok: true, router });

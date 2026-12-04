@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const db = require('./db');
-const mikrotik = require('./mikrotik');
+const sessionService = require('./session-service');
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
@@ -46,21 +46,14 @@ function createTicket({ plan, phone, createdBy }) {
 
 async function activateTicket(ticket, { clientIp } = {}) {
   const plan = db.prepare('SELECT * FROM plans WHERE id = ?').get(ticket.plan_id);
-  const zone = db.prepare('SELECT * FROM zones WHERE id = ?').get(ticket.zone_id);
   const now = new Date();
   const expiresAt = new Date(now.getTime() + (plan ? plan.duration_hours : 24) * 3600 * 1000).toISOString();
 
   db.prepare("UPDATE tickets SET status = 'active', activated_at = ?, expires_at = ? WHERE id = ?")
     .run(now.toISOString(), expiresAt, ticket.id);
-  const session = db.prepare("INSERT INTO sessions (ticket_id, zone_id, client_ip, status) VALUES (?, ?, ?, 'active')")
-    .run(ticket.id, ticket.zone_id, clientIp || null);
 
-  let router = { configured: false };
-  if (zone && zone.router_host) {
-    router = await mikrotik.createHotspotUser(zone, { code: ticket.code, profile: plan && plan.router_profile });
-  }
-
-  return { ticket: getTicket(ticket.id), sessionId: session.lastInsertRowid, router };
+  const { sessionId, router } = await sessionService.startSession(ticket, { clientIp });
+  return { ticket: getTicket(ticket.id), sessionId, router };
 }
 
 function revokeTicket(ticketId) {

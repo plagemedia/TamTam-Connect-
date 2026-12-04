@@ -629,9 +629,12 @@ function sessionRow(session) {
       <td class="muted">${fmtDate(session.ended_at)}</td>
       <td>${statusTag(session.status)}</td>
       <td>
-        ${session.status === 'active'
-          ? `<button class="btn btn--ghost btn--sm" data-action="session-end" data-id="${session.id}">Terminer</button>`
-          : ''}
+        <div class="row-actions">
+          ${session.status === 'active'
+            ? `<button class="btn btn--ghost btn--sm" data-action="session-status" data-id="${session.id}">Statut</button>
+               <button class="btn btn--ghost btn--sm" data-action="session-end" data-id="${session.id}">Terminer</button>`
+            : ''}
+        </div>
       </td>
     </tr>`;
 }
@@ -813,6 +816,15 @@ $('#view').addEventListener('click', async (event) => {
         const result = await api(`/api/tickets/${id}`, { method: 'DELETE' });
         routerToast(result.router, 'Ticket supprimé.');
         return navigate('tickets');
+      }
+
+      case 'session-status': {
+        const result = await api(`/api/sessions/${id}/status`);
+        const router = result.router || {};
+        if (!router.configured) return toast('Aucun routeur configuré pour cette zone.', true);
+        if (!router.ok) return toast(`Statut indisponible : ${router.error}`, true);
+        if (!router.online) return toast('Client hors ligne sur le routeur.');
+        return toast(`En ligne — ${fmtNumber(router.data_used_mb)} Mo consommés${router.uptime ? ` • ${router.uptime}` : ''}.`);
       }
 
       case 'session-end': {

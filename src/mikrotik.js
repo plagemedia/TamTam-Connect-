@@ -1,6 +1,9 @@
 /**
  * Client minimal pour l'API REST de RouterOS 7 (/rest).
  * Le service "www" (HTTP) doit être activé sur le routeur.
+ *
+ * Ce module est le point d'entrée unique pour piloter une session hotspot :
+ * autorisation, déconnexion, suppression et récupération du statut.
  */
 const TIMEOUT_MS = 6000;
 
@@ -52,6 +55,24 @@ async function ping(zone) {
   return { ok: true, configured: true, board: info['board-name'], version: info.version, uptime: info.uptime };
 }
 
+/** Normalise une entrée `/ip/hotspot/active` en statut de session lisible. */
+function normalizeActive(entry) {
+  const bytesIn = Number(entry['bytes-in']) || 0;
+  const bytesOut = Number(entry['bytes-out']) || 0;
+  return {
+    id: entry['.id'],
+    user: entry.user,
+    address: entry.address,
+    mac: entry['mac-address'],
+    profile: entry.profile,
+    uptime: entry.uptime,
+    idle_time: entry['idle-time'],
+    bytes_in: bytesIn,
+    bytes_out: bytesOut,
+    data_used_mb: Math.round(((bytesIn + bytesOut) / 1048576) * 100) / 100,
+  };
+}
+
 async function createHotspotUser(zone, { code, profile }) {
   return request(zone, 'PUT', '/ip/hotspot/user', {
     name: code,
@@ -76,8 +97,49 @@ async function disconnectUser(zone, code) {
   return request(zone, 'POST', '/ip/hotspot/active/remove', { '.id': entry['.id'] });
 }
 
-async function listActive(zone) {
-  return request(zone, 'GET', '/ip/hotspot/active');
+/** Statut live d'une session : en ligne, adresse, MAC, temps de connexion, volume. */
+async function getSessionStatus(zone, code) {
+  if (!code) {
+    return { ok: false, configured: Boolean(zone && zone.router_host), online: false, error: 'Code de ticket manquant.' };
+  }
+  const found = await request(zone, 'GET', `/ip/hotspot/active?user=${encodeURIComponent(code)}`);
+  if (!found.ok) return { ...found, online: false };
+
+  const entries = Array.isArray(found.data) ? found.data : [];
+  const entry = entries.find((item) => item.user === code) || entries[0] || null;
+  if (!entry) return { ok: true, configured: true, online: false };
+  return { ok: true, configured: true, online: true, ...normalizeActive(entry) };
 }
 
-module.exports = { ping, createHotspotUser, removeHotspotUser, disconnectUser, listActive };
+async function listActive(zone) {
+  const result = await request(zone, 'GET', '/ip/hotspot/active');
+  if (!result.ok) return result;
+  const entries = Array.isArray(result.data) ? result.data : [];
+  return { ok: true, configured: true, sessions: entries.map(normalizeActive) };
+}
+
+const SESSION_COMMANDS = {
+  authorize: (zone, payload) => createHotspotUser(zone, payload),
+  disconnect: (zone, payload) => disconnectUser(zone, payload.code),
+  remove: (zone, payload) => removeHotspotUser(zone, payload.code),
+  status: (zone, payload) => getSessionStatus(zone, payload.code),
+};
+
+/** Envoie une commande de session au routeur de la zone. */
+async function sendSessionCommand(zone, command, payload = {}) {
+  const handler = SESSION_COMMANDS[command];
+  if (!handler) {
+    return { ok: false, configured: Boolean(zone && zone.router_host), error: `Commande de session inconnue : ${command}` };
+  }
+  return handler(zone, payload);
+}
+
+module.exports = {
+  ping,
+  createHotspotUser,
+  removeHotspotUser,
+  disconnectUser,
+  getSessionStatus,
+  listActive,
+  sendSessionCommand,
+};

@@ -3,7 +3,7 @@ const express = require('express');
 const cookieSession = require('cookie-session');
 
 require('./src/db');
-const { requireAuth, requireAdmin } = require('./src/auth');
+const { resolveActor, requireStaff, requireAdmin } = require('./src/auth');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -19,15 +19,18 @@ app.use(cookieSession({
   maxAge: 12 * 60 * 60 * 1000,
 }));
 
+// Résout l'acteur (personnel du portail ou utilisateur final) sur toutes les routes API.
+app.use('/api', resolveActor);
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/public', require('./src/routes/public'));
-app.use('/api/zones', requireAuth, require('./src/routes/zones'));
-app.use('/api/plans', requireAuth, require('./src/routes/plans'));
-app.use('/api/tickets', requireAuth, require('./src/routes/tickets'));
-app.use('/api/sessions', requireAuth, require('./src/routes/sessions'));
-app.use('/api/stats', requireAuth, require('./src/routes/stats'));
+app.use('/api/zones', requireStaff, require('./src/routes/zones'));
+app.use('/api/plans', requireStaff, require('./src/routes/plans'));
+app.use('/api/tickets', requireStaff, require('./src/routes/tickets'));
+app.use('/api/sessions', requireStaff, require('./src/routes/sessions'));
+app.use('/api/stats', requireStaff, require('./src/routes/stats'));
 app.use('/api/users', requireAdmin, require('./src/routes/users'));
 
 const publicDir = path.join(__dirname, 'public');
