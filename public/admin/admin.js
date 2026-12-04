@@ -24,6 +24,14 @@ const ERROR_LABELS = {
   session_not_active: 'Cette session est déjà terminée.',
   invalid_phone: 'Numéro de téléphone invalide.',
   invalid_current_password: 'Mot de passe actuel incorrect.',
+  ticket_already_used: 'Ce ticket a déjà été utilisé.',
+  ticket_expired: 'Ce ticket a expiré.',
+  ticket_revoked: 'Ce ticket a été révoqué.',
+  plan_missing: 'Le forfait de ce ticket est introuvable.',
+  plan_inactive: 'Le forfait de ce ticket n’est plus actif.',
+  zone_inactive: 'La zone de ce ticket n’est plus active.',
+  unknown_ticket: 'Code de ticket inconnu.',
+  missing_code: 'Saisissez un code de ticket.',
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);

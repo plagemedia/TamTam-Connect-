@@ -25,23 +25,48 @@ router.get('/', (req, res) => {
 
 router.post('/', (req, res) => {
   const { plan_id, quantity, phone } = req.body || {};
-  const plan = db.prepare('SELECT * FROM plans WHERE id = ? AND is_active = 1').get(plan_id);
-  if (!plan) return res.status(400).json({ error: 'unknown_plan' });
+  const result = service.createTickets({
+    planId: plan_id,
+    quantity,
+    phone,
+    createdBy: req.actor.user.id,
+  });
+  if (!result.ok) return res.status(400).json({ error: result.error });
+  res.status(201).json({ tickets: result.tickets });
+});
 
-  const count = Math.min(Math.max(Number(quantity) || 1, 1), 100);
-  const created = [];
-  for (let i = 0; i < count; i += 1) {
-    created.push(service.createTicket({ plan, phone, createdBy: req.session.user.id }));
+// Valide un code sans le consommer.
+router.post('/validate', (req, res) => {
+  const { code } = req.body || {};
+  if (!code) return res.status(400).json({ error: 'missing_code' });
+
+  const result = service.validateTicket(code);
+  if (!result.ok) {
+    const status = result.error === 'unknown_ticket' ? 404 : 400;
+    return res.status(status).json({ error: result.error, ticket: result.ticket || null });
   }
-  res.status(201).json({ tickets: created });
+  res.json({ ok: true, ticket: result.ticket });
+});
+
+// Valide puis marque le ticket comme utilisé (activation au guichet).
+router.post('/use', async (req, res) => {
+  const { code } = req.body || {};
+  if (!code) return res.status(400).json({ error: 'missing_code' });
+
+  const result = await service.useTicket(code, { clientIp: req.ip });
+  if (!result.ok) {
+    const status = result.error === 'unknown_ticket' ? 404 : 400;
+    return res.status(status).json({ error: result.error, ticket: result.ticket || null });
+  }
+  res.json(result);
 });
 
 router.post('/:id/activate', async (req, res) => {
-  const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(req.params.id);
+  const ticket = service.getTicket(Number(req.params.id));
   if (!ticket) return res.status(404).json({ error: 'not_found' });
-  if (ticket.status !== 'unused') return res.status(400).json({ error: 'ticket_not_available' });
 
-  const result = await service.activateTicket(ticket, { clientIp: req.ip });
+  const result = await service.useTicket(ticket.code, { clientIp: req.ip });
+  if (!result.ok) return res.status(400).json({ error: result.error, ticket: result.ticket || null });
   res.json(result);
 });
 

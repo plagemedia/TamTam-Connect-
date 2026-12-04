@@ -76,7 +76,8 @@ router.post('/purchase', async (req, res) => {
   if (digits.length < 8) return res.status(400).json({ error: 'invalid_phone' });
 
   const ticket = service.createTicket({ plan, phone: String(phone).trim() });
-  const activation = await service.activateTicket(ticket, { clientIp: req.ip });
+  const activation = await service.useTicket(ticket.code, { clientIp: req.ip });
+  if (!activation.ok) return res.status(400).json({ error: activation.error });
   const zone = db.prepare('SELECT * FROM zones WHERE id = ?').get(plan.zone_id);
 
   res.status(201).json({
