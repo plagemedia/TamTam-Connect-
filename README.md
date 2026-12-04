@@ -7,6 +7,16 @@ Le projet TamTam Connect est le portail officiel de notre wifi zone basé a gran
 - `npm start` — démarrage sans rechargement automatique.
 - `npm test` — tests unitaires du middleware de rôles (`test/auth.test.js`).
 
+## Interface du portail (Python)
+
+Le portail captif public est servi par `portal/` : FastAPI + Jinja2 pour le rendu,
+CSS et JavaScript pour l'interaction. Cette interface relaie les appels `/api/*`
+vers l'API Node, qui reste seule responsable de la logique métier.
+
+- `uvicorn main:app --reload --port 3000` depuis `portal/` (variables : `API_URL`, par défaut `http://api:3000`).
+- `portal/templates/index.html` — page du portail, `portal/static/portal.css` et `portal/static/portal.js`.
+- La console d'administration (`/admin`) et l'API sont relayées telles quelles.
+
 ## Structure
 
 - `index.js` — point d'entrée : charge `.env`, valide la configuration, démarre le serveur et vérifie la connexion au routeur.

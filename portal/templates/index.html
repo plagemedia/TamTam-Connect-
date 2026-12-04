@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe3">
+  <meta name="description" content="Portail captif Tam-Tam Hotspot G-B à Grand-Bassam : forfaits Wi-Fi prépayés, TamTam TV, Radio et TamTam+.">
+  <title>{{ zone.name if zone else 'Tam-Tam Hotspot G-B' }} — Portail captif</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/portal.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Tam-Tam Hotspot G-B, accueil">
+      <span class="brand__mark" aria-hidden="true">TT</span>
+      <span class="brand__name">Tam-Tam <b>Hotspot&nbsp;G-B</b></span>
+    </a>
+    <span class="status"><span class="status__dot" aria-hidden="true"></span>Réseau actif</span>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">Grand-Bassam <span aria-hidden="true">·</span> Terminal GB-01</p>
+        <h1 class="hero__title">Le Wi-Fi du littoral,<br><em>en un ticket.</em></h1>
+        <p class="hero__lead">Forfaits prépayés, activation immédiate. Choisissez votre pass, payez par Mobile Money et connectez-vous.</p>
+        <a class="hero__jump" href="#forfaits">Voir les forfaits <span aria-hidden="true">↓</span></a>
+      </div>
+
+      <div class="stub" aria-label="Réseau {{ zone.ssid if zone else 'TamTam_GB' }}, à partir de {{ min_price_label }} francs">
+        <div class="stub__part">
+          <span class="stub__label">Réseau</span>
+          <span class="stub__value">{{ zone.ssid if zone else 'TamTam_GB' }}</span>
+        </div>
+        <span class="stub__perf" aria-hidden="true"></span>
+        <div class="stub__part stub__part--end">
+          <span class="stub__label">Dès</span>
+          <span class="stub__value">{{ min_price_label }} <small>F</small></span>
+        </div>
+      </div>
+
+      <svg class="hero__wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 96c180-48 300 24 480 8s300-72 480-48 300 56 480 24" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>
+        <path d="M0 128c180-48 300 24 480 8s300-72 480-48 300 56 480 24" fill="none" stroke="currentColor" stroke-width="2" opacity=".22"/>
+      </svg>
+    </section>
+
+    <section class="offers" id="forfaits" aria-labelledby="offers-title">
+      <div class="section-head">
+        <p class="kicker">01 — Les pass</p>
+        <h2 id="offers-title">Choisissez votre forfait</h2>
+        <p class="section-head__hint">Activation immédiate après paiement</p>
+      </div>
+
+      {% if plans %}
+      <div class="plans" id="plans">
+        {% for plan in plans %}
+        <article class="plan{% if loop.index == 2 %} plan--featured{% endif %}" data-card="{{ plan.id }}">
+          {% if loop.index == 2 %}<span class="plan__badge">Le plus choisi</span>{% endif %}
+          <div class="plan__head">
+            <h3 class="plan__name">{{ plan.name }}</h3>
+            <p class="plan__price">{{ plan.price }}<small>FCFA</small></p>
+            <p class="plan__duration">{{ plan.duration }} d’accès</p>
+          </div>
+          <ul class="plan__features">
+            {% for feature in plan.features %}<li>{{ feature }}</li>{% endfor %}
+          </ul>
+          <button class="plan__cta" type="button" data-plan="{{ plan.id }}">Choisir ce forfait</button>
+        </article>
+        {% endfor %}
+      </div>
+      <p class="note"><strong>Info technique :</strong> les vitesses indiquées sont des maxima théoriques ; l’expérience réelle dépend du nombre d’utilisateurs et de la couverture réseau.</p>
+      {% else %}
+      <div class="empty">
+        <p>{{ error or "Aucun forfait disponible pour le moment." }}</p>
+        <a class="empty__retry" href="/">Réessayer</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="checkout" id="paiement" aria-labelledby="pay-title">
+      <div class="checkout__intro">
+        <p class="kicker kicker--light">02 — Paiement</p>
+        <h2 id="pay-title">Votre pass,<br>en 30 secondes.</h2>
+        <div class="selection" aria-live="polite">
+          <span class="selection__label">Votre sélection</span>
+          <strong class="selection__name" id="selection-name">Choisissez un forfait</strong>
+          <span class="selection__meta" id="selection-meta">Aucun pass sélectionné</span>
+        </div>
+      </div>
+
+      <form class="pay" id="pay-form" novalidate>
+        <label class="field">
+          <span class="field__label">Numéro Mobile Money</span>
+          <input class="field__input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07 00 00 00 00" required>
+        </label>
+        <button class="btn-pay" id="pay-button" type="submit">
+          <span>Payer maintenant</span>
+          <strong id="pay-amount">—</strong>
+        </button>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <p class="pay__note">Le code d’accès s’affiche immédiatement après confirmation.</p>
+      </form>
+    </section>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div class="result__top">
+        <span class="result__check" aria-hidden="true">✓</span>
+        <div>
+          <p class="result__title">Paiement confirmé</p>
+          <p class="result__plan" id="result-plan"></p>
+        </div>
+      </div>
+      <p class="result__label">Votre code d’accès</p>
+      <div class="result__code">
+        <span id="result-code"></span>
+        <button class="result__copy" id="copy-button" type="button">Copier</button>
+      </div>
+      <p class="result__hint">Connectez-vous au réseau <strong id="result-ssid"></strong> et saisissez ce code. Valable jusqu’au <span id="result-expires"></span>.</p>
+      <p class="result__warn" id="result-warn" hidden></p>
+    </section>
+
+    <section class="lookup" aria-labelledby="lookup-title">
+      <p class="kicker">03 — Suivi</p>
+      <h2 id="lookup-title">Déjà un ticket ?</h2>
+      <form class="lookup__form" id="status-form">
+        <label class="sr-only" for="status-code">Code d’accès</label>
+        <input id="status-code" name="code" type="text" placeholder="TT-XXXX-XXXX" autocomplete="off" spellcheck="false">
+        <button type="submit">Vérifier</button>
+      </form>
+      <div class="lookup__result" id="status-result" hidden aria-live="polite"></div>
+    </section>
+
+    <section class="services" aria-labelledby="services-title">
+      <div class="section-head">
+        <p class="kicker">04 — Inclus</p>
+        <h2 id="services-title">Les services TamTam</h2>
+      </div>
+      <div class="services__grid">
+        <button class="service" type="button" data-service="tv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 4V2"/></svg>
+          <span class="service__name">TamTam TV</span>
+          <span class="service__sub">Chaînes en direct</span>
+        </button>
+        <button class="service" type="button" data-service="radio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></svg>
+          <span class="service__name">TamTam Radio</span>
+          <span class="service__sub">Écouter les stations</span>
+        </button>
+        <button class="service" type="button" data-service="ads">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v6H3z"/><path d="M7 10V6"/></svg>
+          <span class="service__name">Annonces</span>
+          <span class="service__sub">Infos et promos locales</span>
+        </button>
+        <button class="service" type="button" data-service="plus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="service__name">TamTam+</span>
+          <span class="service__sub">Films, séries et VOD</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="support" aria-labelledby="support-title">
+      <div>
+        <p class="kicker">Besoin d’aide ?</p>
+        <h2 id="support-title">Le support est là.</h2>
+        <p class="support__lead">Une question sur un forfait, un paiement ou un code ? Appelez-nous, on répond.</p>
+      </div>
+      <div class="support__links">
+        <a href="tel:+2250556255450">+225 05 56 25 54 50</a>
+        <a href="mailto:ogoungbrkodjoripatrice@gmail.com">ogoungbrkodjoripatrice@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© Tam-Tam Hotspot G-B</span>
+    <span>Terminal GB-01 · Grand-Bassam</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="application/json" id="plans-data">{{ plans|tojson }}</script>
+  <script src="/static/portal.js"></script>
+</body>
+</html>
