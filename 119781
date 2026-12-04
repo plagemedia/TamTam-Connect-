@@ -3,221 +3,314 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#070f1e" />
+  <meta name="description" content="Portail captif Tam-Tam Hotspot G-B à Grand-Bassam : forfaits Wi-Fi prépayés, TamTam TV, Radio et TamTam+." />
   <title>Tam-Tam Hotspot G-B — Portail Captif</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --accent:#ff6b35; /* tam-tam orange */
-      --muted:#6b7280;
-      --bg:#0f1724; /* deep navy */
-      --card:#0b1220;
-      --glass: rgba(255,255,255,0.04);
-      --radius:14px;
-      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      --accent:#ff6b35;
+      --accent-2:#ffa27a;
+      --text:#e9eff8;
+      --muted:#93a1b8;
+      --stroke:rgba(255,255,255,.08);
+      --panel:rgba(255,255,255,.035);
+      --panel-2:rgba(255,255,255,.06);
+      --radius:16px;
+      font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
     }
     *{box-sizing:border-box}
-    body{margin:0;background:linear-gradient(180deg,#071426 0%, #081226 60%);color:#e6eef8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-    .container{width:100%;max-width:1100px}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      min-height:100vh;
+      padding:32px 20px 24px;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(255,107,53,.16), transparent 65%),
+        radial-gradient(800px 500px at 100% 0%, rgba(56,120,255,.12), transparent 60%),
+        linear-gradient(180deg,#071021 0%,#060d1a 100%);
+      background-attachment:fixed;
+    }
+    .page{width:100%;max-width:1120px;margin:0 auto}
 
-    header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
-    .logo{display:flex;align-items:center;gap:12px}
-    .logo .mark{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#ff9b6a);display:flex;align-items:center;justify-content:center;font-weight:800;color:#111}
-    h1{font-size:20px;margin:0}
-    p.lead{margin:0;color:var(--muted);font-size:13px}
+    /* ---------- Header ---------- */
+    .site-header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:14px;min-width:0}
+    .mark{
+      width:54px;height:54px;flex-shrink:0;border-radius:15px;
+      display:grid;place-items:center;
+      font-weight:800;font-size:18px;letter-spacing:.02em;color:#1a0c04;
+      background:linear-gradient(140deg,var(--accent-2),var(--accent));
+      box-shadow:0 10px 26px rgba(255,107,53,.28);
+    }
+    h1{margin:0;font-size:21px;line-height:1.2;letter-spacing:-.01em}
+    .lead{margin:4px 0 0;color:var(--muted);font-size:13.5px;line-height:1.45}
+    .header-meta{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .status{
+      display:inline-flex;align-items:center;gap:7px;
+      font-size:12.5px;font-weight:600;color:#b8f0c9;
+      padding:7px 12px;border-radius:999px;
+      background:rgba(52,199,110,.1);border:1px solid rgba(52,199,110,.25);
+    }
+    .status i{width:7px;height:7px;border-radius:50%;background:#3ddc7d;box-shadow:0 0 0 4px rgba(61,220,125,.15)}
 
-    .topbar{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);backdrop-filter:blur(6px);margin-bottom:18px}
-    .bandwidths{display:flex;gap:10px;align-items:center}
-    .band{padding:8px 12px;border-radius:999px;background:var(--glass);font-weight:600;font-size:13px}
-    .band.active{background:rgba(255,255,255,0.06);box-shadow:0 4px 18px rgba(0,0,0,0.4)}
+    /* ---------- Stats strip ---------- */
+    .stats{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
+      background:var(--stroke);border:1px solid var(--stroke);border-radius:var(--radius);
+      overflow:hidden;margin-bottom:26px;
+    }
+    .stat{background:#0a1425;padding:13px 18px}
+    .stat-label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+    .stat-value{display:block;margin-top:3px;font-size:14px;font-weight:700}
 
-    .grid{display:grid;grid-template-columns:1fr 400px;gap:25px}
-    @media (max-width:920px){.grid{grid-template-columns:1fr;}.aside{order:2}}
+    /* ---------- Layout ---------- */
+    .grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:24px;align-items:start}
+    @media (max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}}
 
-    /* Plans */
-    .plans{display:flex;flex-direction:column;gap:12px}
-    .cards{display:flex;gap:12px;flex-wrap:wrap}
-    .card{flex:1 1 180px;background:linear-gradient(180deg,#081226, #071021);border-radius:12px;padding:14px;border:1px solid rgba(255,255,255,0.04)}
-    .price{font-weight:800;font-size:22px}
-    .desc{color:var(--muted);font-size:13px;margin-top:6px}
-    .buy{display:inline-block;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--accent);color:#111;font-weight:700;text-decoration:none}
+    /* ---------- Plans ---------- */
+    .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+    .section-head h2{margin:0;font-size:17px;letter-spacing:-.01em}
+    .section-head p{margin:0;color:var(--muted);font-size:12.5px}
 
-    /* Right column */
-    .aside{background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);border-radius:12px;padding:14px}
-    .quick-actions{display:flex;flex-direction:column;gap:10px}
-    .action{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.02);cursor:pointer}
-    .action svg{width:28px;height:28px;flex-shrink:0}
-    .muted{color:var(--muted);font-size:13px}
+    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    @media (max-width:780px){.cards{grid-template-columns:minmax(0,1fr)}}
 
-    /* Footer small */
-    footer{margin-top:14px;color:var(--muted);font-size:12px;text-align:center}
+    .card{
+      position:relative;display:flex;flex-direction:column;
+      padding:18px 16px 16px;border-radius:var(--radius);
+      background:linear-gradient(180deg,#0a1425,#081020);
+      border:1px solid var(--stroke);
+      transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .card:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16)}
+    .card.selected{
+      border-color:rgba(255,107,53,.7);
+      box-shadow:0 14px 40px rgba(255,107,53,.16), inset 0 0 0 1px rgba(255,107,53,.18);
+    }
+    .card-tag{
+      align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.03em;
+      padding:4px 9px;border-radius:999px;
+      color:var(--muted);background:var(--panel-2);border:1px solid var(--stroke);
+    }
+    .card.selected .card-tag{color:#1a0c04;background:linear-gradient(140deg,var(--accent-2),var(--accent));border-color:transparent}
+    .price{margin-top:14px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+    .price span{margin-left:5px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em;vertical-align:middle}
+    .duration{margin:8px 0 0;font-size:13.5px;font-weight:600}
+    .features{margin:12px 0 18px;padding:0;list-style:none;display:grid;gap:7px;font-size:12.5px;color:var(--muted)}
+    .features li{display:flex;gap:8px;align-items:flex-start}
+    .features li::before{content:"";flex-shrink:0;width:5px;height:5px;margin-top:6px;border-radius:50%;background:var(--accent)}
 
-    /* small helpers */
-    .pill{display:inline-block;padding:6px 8px;border-radius:999px;background:rgba(255,255,255,0.03);font-weight:600}
-    .tag{font-size:12px;color:var(--muted)}
+    .buy{
+      margin-top:auto;width:100%;
+      padding:11px 14px;border:1px solid transparent;border-radius:11px;
+      font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+      color:var(--text);background:var(--panel-2);
+      transition:background .18s ease,color .18s ease,transform .12s ease;
+    }
+    .buy:hover{background:rgba(255,255,255,.1)}
+    .buy:active{transform:scale(.985)}
+    .card.selected .buy{color:#1a0c04;background:linear-gradient(140deg,var(--accent-2),var(--accent));box-shadow:0 8px 22px rgba(255,107,53,.25)}
+    .card.selected .buy:hover{filter:brightness(1.04)}
 
-    /* Interactive demo */
-    .selected{outline:2px solid rgba(255,255,255,0.03);box-shadow:0 10px 30px rgba(0,0,0,0.6)}
+    .summary-box{
+      margin-top:16px;padding:16px 18px;border-radius:var(--radius);
+      background:var(--panel);border:1px solid var(--stroke);
+    }
+    .summary-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin-bottom:6px}
+    .note{margin:14px 2px 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+    .note strong{color:#c4d0e0}
 
+    /* ---------- Aside ---------- */
+    .aside{padding:20px;border-radius:var(--radius);background:var(--panel);border:1px solid var(--stroke)}
+    .aside-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+    .aside-head h2{margin:0;font-size:15px}
+    .pill{
+      display:inline-block;padding:5px 10px;border-radius:999px;
+      font-size:11.5px;font-weight:600;color:var(--muted);
+      background:var(--panel-2);border:1px solid var(--stroke);white-space:nowrap;
+    }
+    .pill strong{color:var(--text)}
+
+    .services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .service{
+      display:flex;flex-direction:column;align-items:flex-start;gap:8px;
+      padding:12px;border-radius:12px;text-align:left;
+      font:inherit;color:inherit;cursor:pointer;
+      background:rgba(255,255,255,.025);border:1px solid var(--stroke);
+      transition:background .18s ease,border-color .18s ease,transform .12s ease;
+    }
+    .service:hover{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);transform:translateY(-1px)}
+    .service:active{transform:scale(.99)}
+    .service svg{width:22px;height:22px;color:var(--accent-2)}
+    .service-name{font-size:13px;font-weight:700;line-height:1.2}
+    .service-sub{font-size:11.5px;line-height:1.35;color:var(--muted)}
+
+    .pay-box{margin-top:14px;padding:14px;border-radius:12px;background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.18)}
+    .pay-box h3{margin:0;font-size:13.5px}
+    .pay-box p{margin:5px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
+    .pay-row{display:flex;gap:8px;margin-top:10px}
+    .pay-row input{
+      flex:1;min-width:0;padding:11px 12px;border-radius:10px;
+      font:inherit;font-size:13px;color:var(--text);
+      background:rgba(6,13,26,.7);border:1px solid var(--stroke);
+    }
+    .pay-row input::placeholder{color:#6f7d92}
+    .pay-row input:focus{outline:none;border-color:rgba(255,107,53,.6);box-shadow:0 0 0 3px rgba(255,107,53,.15)}
+    .pay-row button{
+      flex-shrink:0;padding:11px 16px;border:none;border-radius:10px;cursor:pointer;
+      font:inherit;font-size:13px;font-weight:700;color:#1a0c04;
+      background:linear-gradient(140deg,var(--accent-2),var(--accent));
+      transition:filter .18s ease,transform .12s ease;
+    }
+    .pay-row button:hover{filter:brightness(1.05)}
+    .pay-row button:active{transform:scale(.98)}
+
+    .support{margin-top:16px;padding-top:14px;border-top:1px solid var(--stroke);text-align:center}
+    .support-label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+    .support a{display:block;margin-top:5px;font-size:12.5px;color:#c9d5e5;text-decoration:none;word-break:break-word}
+    .support a:hover{color:var(--accent-2)}
+
+    footer{margin-top:22px;text-align:center;font-size:11.5px;line-height:1.5;color:#6f7d92}
+
+    :focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+    @media (max-width:520px){
+      body{padding:22px 14px 18px}
+      .stats{grid-template-columns:minmax(0,1fr)}
+      .header-meta{margin-left:0}
+      .services{grid-template-columns:minmax(0,1fr)}
+    }
   </style>
 </head>
 <body>
-  <div class="container" id="app">
-    <header>
-      <div class="logo">
+  <div class="page" id="app">
+    <header class="site-header">
+      <div class="brand">
         <div class="mark">TT</div>
         <div>
-          <h1>Tam-Tam Hotspot G‑B</h1>
-          <p class="lead">Connectez-vous rapidement — Forfaits prépayés, TV/Radio & contenu TamTam+</p>
+          <h1>Tam-Tam Hotspot G-B</h1>
+          <p class="lead">Wi-Fi prépayé à Grand-Bassam — TV, radio et films inclus</p>
         </div>
       </div>
-      <div style="margin-left:auto" class="tag">SSID: <span class="pill">TamTam_GB</span></div>
+      <div class="header-meta">
+        <span class="pill">SSID <strong>TamTam_GB</strong></span>
+        <span class="status"><i></i>Réseau actif</span>
+      </div>
     </header>
 
-    <div class="topbar">
-      <div class="bandwidths">
-        <div class="band active">Bande passante: 20 Gbps</div>
-        <div class="band">10 Mbps</div>
-        <div class="band">20 Mbps</div>
-        <div class="band">50 Mbps</div>
-      </div>
-
-      <div style="display:flex;gap:10px;align-items:center">
-        <div class="tag">Mode invité</div>
-        <div class="pill">Offres: 200F / 500F / 1000F</div>
-      </div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">Débit</span><span class="stat-value">Jusqu'à 50 Mbps</span></div>
+      <div class="stat"><span class="stat-label">Forfaits</span><span class="stat-value">200 · 500 · 1000 FCFA</span></div>
+      <div class="stat"><span class="stat-label">Paiement</span><span class="stat-value">Mobile Money</span></div>
     </div>
 
     <main class="grid">
       <section>
-        <div class="plans">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            <h2 style="margin:0">Choisissez un forfait</h2>
-            <div class="muted">Paiement par Mobile Money ou Carte (démo)</div>
-          </div>
-
-          <div class="cards" style="margin-top:8px">
-            <!-- Card 200 FCFA -->
-            <article class="card" id="plan-200">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <div>
-                  <div class="price">200 FCFA</div>
-                  <div class="desc">Accès 24 heures • Jusqu'à 5 Mbps</div>
-                </div>
-                <div style="text-align:right">
-                  <div class="tag">Accès Rapide</div>
-                  <div style="font-size:11px;color:var(--muted)">Promo: idéal court séjour</div>
-                </div>
-              </div>
-              <a class="buy" data-price="200" href="#" onclick="selectPlan(event,200)">Acheter</a>
-            </article>
-
-            <!-- Card 500 FCFA -->
-            <article class="card selected" id="plan-500">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <div>
-                  <div class="price">500 FCFA</div>
-                  <div class="desc">Accès 72 heures • Jusqu'à 10 Mbps</div>
-                </div>
-                <div style="text-align:right">
-                  <div class="tag">Meilleur rapport</div>
-                  <div style="font-size:11px;color:var(--muted)">Streaming léger, navigation</div>
-                </div>
-              </div>
-              <a class="buy" data-price="500" href="#" onclick="selectPlan(event,500)">Acheter</a>
-            </article>
-
-            <!-- Card 1000 FCFA -->
-            <article class="card" id="plan-1000">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <div>
-                  <div class="price">1000 FCFA</div>
-                  <div class="desc">Accès 7  jours • Jusqu'à 10–20 Mbps (selon couverture)</div>
-                </div>
-                <div style="text-align:right">
-                  <div class="tag">Usage intensif</div>
-                  <div style="font-size:11px;color:var(--muted)">Streaming HD, download</div>
-                </div>
-              </div>
-              <a class="buy" data-price="1000" href="#" onclick="selectPlan(event,1000)">Acheter</a>
-            </article>
-          </div>
-
-          <div style="margin-top:14px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02)">
-            <h3 style="margin:0 0 6px 0">Résumé</h3>
-            <div id="summary" class="muted">Aucun forfait sélectionné.</div>
-          </div>
+        <div class="section-head">
+          <h2>Choisissez votre forfait</h2>
+          <p>Activation immédiate après paiement</p>
         </div>
 
-        <!-- Additional info / small print -->
-        <div style="margin-top:12px;color:var(--muted);font-size:13px">
-          <strong>Info technique:</strong> Les vitesses indiquées sont maximales théoriques, l'expérience réelle dépend du nombre d'utilisateurs et de la couverture réseau.
+        <div class="cards">
+          <!-- Card 200 FCFA -->
+          <article class="card" id="plan-200">
+            <span class="card-tag">Court séjour</span>
+            <div class="price">200<span>FCFA</span></div>
+            <p class="duration">24 heures d'accès</p>
+            <ul class="features">
+              <li>Jusqu'à 5 Mbps</li>
+              <li>Navigation et messagerie</li>
+            </ul>
+            <button class="buy" type="button" data-price="200" onclick="selectPlan(event,200)">Choisir ce forfait</button>
+          </article>
+
+          <!-- Card 500 FCFA -->
+          <article class="card selected" id="plan-500">
+            <span class="card-tag">Meilleur rapport</span>
+            <div class="price">500<span>FCFA</span></div>
+            <p class="duration">72 heures d'accès</p>
+            <ul class="features">
+              <li>Jusqu'à 10 Mbps</li>
+              <li>Streaming léger et visio</li>
+            </ul>
+            <button class="buy" type="button" data-price="500" onclick="selectPlan(event,500)">Choisir ce forfait</button>
+          </article>
+
+          <!-- Card 1000 FCFA -->
+          <article class="card" id="plan-1000">
+            <span class="card-tag">Usage intensif</span>
+            <div class="price">1000<span>FCFA</span></div>
+            <p class="duration">7 jours d'accès</p>
+            <ul class="features">
+              <li>10 à 20 Mbps selon couverture</li>
+              <li>Streaming HD et téléchargements</li>
+            </ul>
+            <button class="buy" type="button" data-price="1000" onclick="selectPlan(event,1000)">Choisir ce forfait</button>
+          </article>
         </div>
+
+        <div class="summary-box">
+          <div class="summary-title">Votre sélection</div>
+          <div id="summary" class="muted">Aucun forfait sélectionné.</div>
+        </div>
+
+        <p class="note"><strong>Info technique :</strong> les vitesses indiquées sont des maxima théoriques ; l'expérience réelle dépend du nombre d'utilisateurs et de la couverture réseau.</p>
       </section>
 
       <aside class="aside">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-          <div>
-            <div style="font-weight:800">Accès Rapide</div>
-            <div class="muted">Options multimédia & services</div>
-          </div>
-          <div style="font-size:12px" class="pill">ID Terminal: GB-01</div>
+        <div class="aside-head">
+          <h2>Services TamTam</h2>
+          <span class="pill">Terminal <strong>GB-01</strong></span>
         </div>
 
-        <div class="quick-actions">
-          <div class="action" onclick="openService('tv')">
-            <!-- TV icon -->
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 4v-2"/></svg>
-            <div>
-              <div style="font-weight:700">TamTam TV</div>
-              <div class="muted">Accéder aux chaînes en direct</div>
-            </div>
-          </div>
+        <div class="services">
+          <button class="service" type="button" onclick="openService('tv')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 4V2"/></svg>
+            <span class="service-name">TamTam TV</span>
+            <span class="service-sub">Chaînes en direct</span>
+          </button>
 
-          <div class="action" onclick="openService('radio')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></svg>
-            <div>
-              <div style="font-weight:700">TamTam Radio</div>
-              <div class="muted">Écouter les stations </div>
-            </div>
-          </div>
+          <button class="service" type="button" onclick="openService('radio')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></svg>
+            <span class="service-name">TamTam Radio</span>
+            <span class="service-sub">Écouter les stations</span>
+          </button>
 
-          <div class="action" onclick="openService('ads')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18v6H3z"/><path d="M7 10v-4"/></svg>
-            <div>
-              <div style="font-weight:700">Annonces publicitaires</div>
-              <div class="muted">Infos & promos locales</div>
-            </div>
-          </div>
+          <button class="service" type="button" onclick="openService('ads')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v6H3z"/><path d="M7 10V6"/></svg>
+            <span class="service-name">Annonces</span>
+            <span class="service-sub">Infos et promos locales</span>
+          </button>
 
-          <div class="action" onclick="openService('plus')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-            <div>
-              <div style="font-weight:700">TamTam+</div>
-              <div class="muted">Films, séries & VOD (type Netflix)</div>
-            </div>
+          <button class="service" type="button" onclick="openService('plus')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="service-name">TamTam+</span>
+            <span class="service-sub">Films, séries et VOD</span>
+          </button>
+        </div>
+
+        <div class="pay-box">
+          <h3>Connexion en un clic</h3>
+          <p>Saisissez votre numéro Mobile Money puis confirmez le paiement.</p>
+          <div class="pay-row">
+            <input id="phone" type="tel" inputmode="tel" placeholder="Numéro Mobile" aria-label="Numéro Mobile Money" />
+            <button type="button" onclick="payNow()">Payer</button>
           </div>
         </div>
 
-        <div style="margin-top:12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01)">
-          <div style="font-weight:700">Connexion en un clic</div>
-          <div class="muted" style="margin-top:6px">Saisissez votre numéro Mobile Money puis confirmez le paiement.</div>
-          <div style="margin-top:8px;display:flex;gap:8px">
-            <input id="phone" placeholder="Numéro Mobile" style="flex:1;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
-            <button onclick="payNow()" style="padding:10px 12px;border-radius:8px;background:var(--accent);border:none;font-weight:700;cursor:pointer">Payer</button>
-          </div>
-        </div>
-
-        <div style="margin-top:12px;text-align:center">
-          <div class="muted" style="font-size:12px">Support: +225 05 56 25 54 50</div>
-          <div class="muted" style="font-size:12px">ogoungbrkodjoripatrice@gmail.com</div>
+        <div class="support">
+          <div class="support-label">Support</div>
+          <a href="tel:+2250556255450">+225 05 56 25 54 50</a>
+          <a href="mailto:ogoungbrkodjoripatrice@gmail.com">ogoungbrkodjoripatrice@gmail.com</a>
         </div>
       </aside>
     </main>
 
     <footer>
-      © Tam-Tam Hotspot G‑B — Conditions d'utilisation et politique de confidentialité disponibles sur demande.
+      © Tam-Tam Hotspot G-B — Conditions d'utilisation et politique de confidentialité disponibles sur demande.
     </footer>
   </div>
 
@@ -228,9 +321,9 @@
       document.getElementById('plan-'+price).classList.add('selected');
       const summary = document.getElementById('summary');
       let text='';
-      if(price===200) text='Forfait 200 FCFA — 24 heures. Vitesse: jusqu\'à  5 Mbps.';
-      if(price===500) text='Forfait 500 FCFA — 48 heures. Vitesse: jusqu\'à 10 Mbps.';
-      if(price===1000) text='Forfait 1000 FCFA — 7 jours. Vitesse: jusqu\'à 20 Mbps selon couverture.';
+      if(price===200) text='Forfait 200 FCFA — 24 heures. Vitesse : jusqu\'à 5 Mbps.';
+      if(price===500) text='Forfait 500 FCFA — 72 heures. Vitesse : jusqu\'à 10 Mbps.';
+      if(price===1000) text='Forfait 1000 FCFA — 7 jours. Vitesse : 10 à 20 Mbps selon couverture.';
       summary.textContent = text + ' Entrez votre numéro et appuyez sur Payer.';
       // store selected
       window.selectedPlan = price;
@@ -269,7 +362,7 @@
     // init default selection
     window.selectedPlan = 500;
     document.getElementById('plan-500').classList.add('selected');
-    document.getElementById('summary').textContent = 'Forfait 500 FCFA — 48 heures. Vitesse: jusqu\'à 10 Mbps. Entrez votre numéro et appuyez sur Payer.';
+    document.getElementById('summary').textContent = 'Forfait 500 FCFA — 72 heures. Vitesse : jusqu\'à 10 Mbps. Entrez votre numéro et appuyez sur Payer.';
   </script>
 </body>
 </html>
