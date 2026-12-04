@@ -1,0 +1,76 @@
+const express = require('express');
+const db = require('../db');
+const mikrotik = require('../mikrotik');
+const service = require('../tickets-service');
+const { requireAdmin } = require('../auth');
+
+const router = express.Router();
+
+const LIST_SQL = `
+  SELECT t.*, p.name AS plan_name, p.duration_hours, p.speed_mbps, z.name AS zone_name, z.ssid
+  FROM tickets t
+  LEFT JOIN plans p ON p.id = t.plan_id
+  LEFT JOIN zones z ON z.id = t.zone_id
+`;
+
+router.get('/', (req, res) => {
+  service.expireStale();
+  const limit = Math.min(Number(req.query.limit) || 100, 500);
+  const status = req.query.status;
+  const rows = status && status !== 'all'
+    ? db.prepare(`${LIST_SQL} WHERE t.status = ? ORDER BY t.id DESC LIMIT ?`).all(status, limit)
+    : db.prepare(`${LIST_SQL} ORDER BY t.id DESC LIMIT ?`).all(limit);
+  res.json({ tickets: rows });
+});
+
+router.post('/', (req, res) => {
+  const { plan_id, quantity, phone } = req.body || {};
+  const plan = db.prepare('SELECT * FROM plans WHERE id = ? AND is_active = 1').get(plan_id);
+  if (!plan) return res.status(400).json({ error: 'unknown_plan' });
+
+  const count = Math.min(Math.max(Number(quantity) || 1, 1), 100);
+  const created = [];
+  for (let i = 0; i < count; i += 1) {
+    created.push(service.createTicket({ plan, phone, createdBy: req.session.user.id }));
+  }
+  res.status(201).json({ tickets: created });
+});
+
+router.post('/:id/activate', async (req, res) => {
+  const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(req.params.id);
+  if (!ticket) return res.status(404).json({ error: 'not_found' });
+  if (ticket.status !== 'unused') return res.status(400).json({ error: 'ticket_not_available' });
+
+  const result = await service.activateTicket(ticket, { clientIp: req.ip });
+  res.json(result);
+});
+
+router.post('/:id/revoke', async (req, res) => {
+  const revoked = service.revokeTicket(Number(req.params.id));
+  if (!revoked) return res.status(404).json({ error: 'not_found' });
+
+  let router = { configured: false };
+  if (revoked.zone && revoked.zone.router_host) {
+    router = await mikrotik.removeHotspotUser(revoked.zone, revoked.ticket.code);
+    await mikrotik.disconnectUser(revoked.zone, revoked.ticket.code);
+  }
+  res.json({ ticket: revoked.ticket, router });
+});
+
+router.delete('/:id', requireAdmin, async (req, res) => {
+  const ticket = db.prepare('SELECT * FROM tickets WHERE id = ?').get(req.params.id);
+  if (!ticket) return res.status(404).json({ error: 'not_found' });
+
+  const zone = db.prepare('SELECT * FROM zones WHERE id = ?').get(ticket.zone_id);
+  db.prepare('DELETE FROM tickets WHERE id = ?').run(ticket.id);
+
+  let router = { configured: false };
+  if (zone && zone.router_host) {
+    router = await mikrotik.removeHotspotUser(zone, ticket.code);
+    await mikrotik.disconnectUser(zone, ticket.code);
+  }
+
+  res.json({ ok: true, router });
+});
+
+module.exports = router;

@@ -1,0 +1,269 @@
+/* ==========================================================================
+   Tam-Tam Connect — Administration
+   1. Jetons   2. Base   3. Connexion   4. Coquille   5. Vues & tableaux
+   6. Formulaires & modales   7. Responsive
+   ========================================================================== */
+
+/* 1. Jetons --------------------------------------------------------------- */
+:root{
+  --color-bg:#070f1e;
+  --color-surface:#0a1425;
+  --color-surface-soft:rgba(255,255,255,.035);
+  --color-surface-strong:rgba(255,255,255,.07);
+  --color-border:rgba(255,255,255,.08);
+  --color-border-strong:rgba(255,255,255,.16);
+  --color-text:#e9eff8;
+  --color-text-soft:#c9d5e5;
+  --color-muted:#93a1b8;
+  --color-accent:#ff6b35;
+  --color-accent-soft:#ffa27a;
+  --color-accent-ink:#1a0c04;
+  --color-success:#3ddc7d;
+  --color-danger:#ff6b6b;
+  --font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --radius-sm:10px;
+  --radius-md:14px;
+  --radius-lg:18px;
+  --radius-pill:999px;
+  --transition:.18s ease;
+}
+
+/* 2. Base ----------------------------------------------------------------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:var(--font-family);
+  color:var(--color-text);
+  background:
+    radial-gradient(900px 500px at 12% -10%, rgba(255,107,53,.12), transparent 65%),
+    linear-gradient(180deg,#071021 0%,#060d1a 100%);
+  background-attachment:fixed;
+}
+h1,h2,h3,p{margin:0}
+button{font-family:inherit}
+a{color:inherit}
+[hidden]{display:none !important}
+:focus-visible{outline:2px solid var(--color-accent-soft);outline-offset:2px}
+
+.mark{
+  width:40px;height:40px;flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:12px;
+  font-size:14px;font-weight:800;letter-spacing:.02em;
+  color:var(--color-accent-ink);
+  background:linear-gradient(140deg,var(--color-accent-soft),var(--color-accent));
+  box-shadow:0 8px 20px rgba(255,107,53,.25);
+}
+
+/* 3. Connexion ------------------------------------------------------------ */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login__card{
+  width:100%;max-width:360px;
+  display:grid;gap:14px;
+  padding:26px 24px;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--color-border);
+  background:rgba(10,20,37,.9);
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.login__brand{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.login__brand h1{font-size:17px;letter-spacing:-.01em}
+.login__brand p{font-size:12px;color:var(--color-muted);margin-top:2px}
+
+/* 4. Coquille ------------------------------------------------------------- */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+
+.sidebar{
+  display:flex;flex-direction:column;gap:18px;
+  padding:20px 16px;
+  border-right:1px solid var(--color-border);
+  background:rgba(8,16,30,.85);
+}
+.sidebar__brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.sidebar__brand .mark{width:34px;height:34px;border-radius:10px;font-size:12px}
+
+.nav{display:grid;gap:2px}
+.nav button{
+  display:block;width:100%;
+  padding:9px 12px;
+  border:0;border-radius:9px;
+  background:transparent;
+  font-size:13px;font-weight:600;text-align:left;
+  color:var(--color-muted);
+  cursor:pointer;
+  transition:background var(--transition),color var(--transition);
+}
+.nav button:hover{background:var(--color-surface-strong);color:var(--color-text)}
+.nav button.is-active{background:rgba(255,107,53,.12);color:#ffd3c2}
+
+.sidebar__footer{margin-top:auto;display:grid;gap:10px}
+.sidebar__user{display:grid;font-size:12px}
+.sidebar__user strong{font-size:13px}
+.sidebar__user span{color:var(--color-muted);text-transform:capitalize}
+
+.main{padding:26px 30px 40px;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.topbar h1{font-size:20px;letter-spacing:-.01em}
+.topbar__actions{display:flex;align-items:center;gap:10px}
+.link{font-size:12.5px;color:var(--color-muted);text-decoration:none;white-space:nowrap}
+.link:hover{color:var(--color-accent-soft)}
+
+/* 5. Vues & tableaux ------------------------------------------------------ */
+.view{display:grid;gap:18px}
+.loading{font-size:13px;color:var(--color-muted)}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{
+  padding:16px;
+  border-radius:var(--radius-md);
+  border:1px solid var(--color-border);
+  background:var(--color-surface-soft);
+}
+.stat__label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+.stat__value{margin-top:6px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.stat__hint{margin-top:4px;font-size:11.5px;color:var(--color-muted)}
+
+.panel{
+  padding:18px;
+  border-radius:var(--radius-lg);
+  border:1px solid var(--color-border);
+  background:var(--color-surface-soft);
+  min-width:0;
+}
+.panel__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.panel__head h2{font-size:15px}
+.panel__actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+.table th{
+  padding:8px 10px;
+  font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  text-align:left;color:var(--color-muted);
+  border-bottom:1px solid var(--color-border);
+}
+.table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);color:var(--color-text-soft)}
+.table tr:last-child td{border-bottom:0}
+.table td strong{color:var(--color-text)}
+.table .muted{color:var(--color-muted)}
+.table .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--color-text)}
+.table .empty{text-align:center;color:var(--color-muted);padding:22px}
+
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+.tag{
+  display:inline-block;
+  padding:3px 8px;
+  border-radius:var(--radius-pill);
+  border:1px solid var(--color-border);
+  background:var(--color-surface-strong);
+  font-size:10.5px;font-weight:700;
+  color:var(--color-muted);
+}
+.tag--ok{color:#9cf0bb;border-color:rgba(61,220,125,.3);background:rgba(61,220,125,.1)}
+.tag--warn{color:#ffc48a;border-color:rgba(255,180,90,.3);background:rgba(255,180,90,.1)}
+.tag--bad{color:#ffb3b3;border-color:rgba(255,107,107,.3);background:rgba(255,107,107,.1)}
+.tag--accent{color:#ffd3c2;border-color:rgba(255,107,53,.35);background:rgba(255,107,53,.12)}
+
+/* 6. Formulaires & modales ------------------------------------------------ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 14px;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  font-size:13px;font-weight:700;
+  color:var(--color-text);
+  cursor:pointer;
+  transition:background var(--transition),filter var(--transition),opacity var(--transition);
+}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.btn--primary{color:var(--color-accent-ink);background:linear-gradient(140deg,var(--color-accent-soft),var(--color-accent))}
+.btn--primary:hover{filter:brightness(1.05)}
+.btn--ghost{background:var(--color-surface-strong)}
+.btn--ghost:hover{background:rgba(255,255,255,.11)}
+.btn--danger{color:#2a0808;background:linear-gradient(140deg,#ff9b9b,var(--color-danger))}
+.btn--sm{padding:6px 10px;font-size:11.5px}
+.btn--block{width:100%}
+
+.select{
+  padding:7px 10px;
+  border:1px solid var(--color-border);
+  border-radius:var(--radius-sm);
+  background:rgba(6,13,26,.7);
+  font:inherit;
+  font-size:12px;
+  color:var(--color-text);
+  cursor:pointer;
+}
+.select:focus{outline:none;border-color:rgba(255,107,53,.6)}
+
+.field{display:grid;gap:6px;margin-bottom:12px}
+.field label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-muted)}
+.field input,.field select,.field textarea{
+  width:100%;
+  padding:10px 11px;
+  border-radius:var(--radius-sm);
+  border:1px solid var(--color-border);
+  background:rgba(6,13,26,.7);
+  font:inherit;font-size:13px;
+  color:var(--color-text);
+}
+.field textarea{min-height:74px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{
+  outline:none;border-color:rgba(255,107,53,.6);box-shadow:0 0 0 3px rgba(255,107,53,.15);
+}
+.field--check{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.field--check input{width:16px;height:16px}
+.field--check label{font-size:12.5px;text-transform:none;letter-spacing:0;color:var(--color-text-soft);font-weight:500}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+.error{margin:2px 0 10px;font-size:12.5px;color:#ff9b9b}
+
+.modal{
+  width:min(480px,92vw);
+  padding:22px;
+  border:1px solid var(--color-border-strong);
+  border-radius:var(--radius-lg);
+  background:#0c1628;
+  color:var(--color-text);
+  box-shadow:0 30px 80px rgba(0,0,0,.6);
+}
+.modal::backdrop{background:rgba(3,7,14,.72)}
+.modal h2{font-size:16px;margin-bottom:14px}
+.modal__text{font-size:13px;line-height:1.55;color:var(--color-text-soft)}
+.modal__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+
+.toast{
+  position:fixed;right:20px;bottom:20px;z-index:10;
+  max-width:320px;
+  padding:11px 14px;
+  border-radius:var(--radius-sm);
+  border:1px solid rgba(61,220,125,.3);
+  background:rgba(12,32,22,.95);
+  font-size:12.5px;color:#b9ffd3;
+  box-shadow:0 18px 40px rgba(0,0,0,.5);
+}
+.toast--error{border-color:rgba(255,107,107,.35);background:rgba(38,12,12,.95);color:#ffb3b3}
+
+/* 7. Responsive ----------------------------------------------------------- */
+@media (max-width:1100px){
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{
+    flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px;
+    border-right:0;border-bottom:1px solid var(--color-border);
+    padding:14px 16px;
+  }
+  .sidebar__brand{width:100%}
+  .nav{grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;width:100%;gap:4px}
+  .sidebar__footer{margin-top:0;margin-left:auto;display:flex;align-items:center;gap:10px}
+  .main{padding:20px 16px 32px}
+}
+@media (max-width:620px){
+  .stat-grid{grid-template-columns:minmax(0,1fr)}
+  .form-grid{grid-template-columns:minmax(0,1fr)}
+  .topbar{flex-wrap:wrap}
+}

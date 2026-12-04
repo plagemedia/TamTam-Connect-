@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
   <div class="page">
@@ -24,7 +24,7 @@
         </div>
       </div>
       <div class="header__meta">
-        <span class="badge">SSID <strong>TamTam_GB</strong></span>
+        <span class="badge">SSID <strong id="zone-ssid">TamTam_GB</strong></span>
         <span class="badge badge--online"><span class="badge__dot"></span>Réseau actif</span>
       </div>
     </header>
@@ -37,7 +37,7 @@
       </li>
       <li class="stats__item">
         <span class="stats__label">Forfaits</span>
-        <span class="stats__value">200 · 500 · 1000 FCFA</span>
+        <span class="stats__value" id="zone-plans">200 · 500 · 1000 FCFA</span>
       </li>
       <li class="stats__item">
         <span class="stats__label">Paiement</span>
@@ -54,39 +54,8 @@
           <p class="section-head__hint">Activation immédiate après paiement</p>
         </div>
 
-        <div class="offers__grid">
-          <article class="card" id="plan-200">
-            <span class="card__tag">Court séjour</span>
-            <p class="card__price">200<span>FCFA</span></p>
-            <p class="card__duration">24 heures d'accès</p>
-            <ul class="card__features">
-              <li>Jusqu'à 5 Mbps</li>
-              <li>Navigation et messagerie</li>
-            </ul>
-            <button class="btn btn--ghost card__cta" type="button" data-price="200" onclick="selectPlan(event,200)">Choisir ce forfait</button>
-          </article>
-
-          <article class="card selected" id="plan-500">
-            <span class="card__tag">Meilleur rapport</span>
-            <p class="card__price">500<span>FCFA</span></p>
-            <p class="card__duration">72 heures d'accès</p>
-            <ul class="card__features">
-              <li>Jusqu'à 10 Mbps</li>
-              <li>Streaming léger et visio</li>
-            </ul>
-            <button class="btn btn--ghost card__cta" type="button" data-price="500" onclick="selectPlan(event,500)">Choisir ce forfait</button>
-          </article>
-
-          <article class="card" id="plan-1000">
-            <span class="card__tag">Usage intensif</span>
-            <p class="card__price">1000<span>FCFA</span></p>
-            <p class="card__duration">7 jours d'accès</p>
-            <ul class="card__features">
-              <li>10 à 20 Mbps selon couverture</li>
-              <li>Streaming HD et téléchargements</li>
-            </ul>
-            <button class="btn btn--ghost card__cta" type="button" data-price="1000" onclick="selectPlan(event,1000)">Choisir ce forfait</button>
-          </article>
+        <div class="offers__grid" id="plans" aria-live="polite">
+          <p class="plans-empty">Chargement des forfaits…</p>
         </div>
 
         <p class="note"><strong>Info technique :</strong> les vitesses indiquées sont des maxima théoriques ; l'expérience réelle dépend du nombre d'utilisateurs et de la couverture réseau.</p>
@@ -104,8 +73,10 @@
           <p class="panel__text">Saisissez votre numéro Mobile Money puis confirmez le paiement.</p>
           <div class="pay">
             <input id="phone" class="pay__input" type="tel" inputmode="tel" placeholder="Numéro Mobile" aria-label="Numéro Mobile Money" />
-            <button class="btn btn--primary" type="button" onclick="payNow()">Payer</button>
+            <button class="btn btn--primary" type="button" id="pay-button">Payer</button>
           </div>
+          <p class="form-error" id="form-error" hidden></p>
+          <div class="result" id="result" hidden></div>
         </div>
       </section>
 
@@ -118,25 +89,25 @@
           </div>
 
           <div class="services__grid">
-            <button class="service" type="button" onclick="openService('tv')">
+            <button class="service" type="button" data-service="tv">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 20h8"/><path d="M12 4V2"/></svg>
               <span class="service__name">TamTam TV</span>
               <span class="service__sub">Chaînes en direct</span>
             </button>
 
-            <button class="service" type="button" onclick="openService('radio')">
+            <button class="service" type="button" data-service="radio">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></svg>
               <span class="service__name">TamTam Radio</span>
               <span class="service__sub">Écouter les stations</span>
             </button>
 
-            <button class="service" type="button" onclick="openService('ads')">
+            <button class="service" type="button" data-service="ads">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18v6H3z"/><path d="M7 10V6"/></svg>
               <span class="service__name">Annonces</span>
               <span class="service__sub">Infos et promos locales</span>
             </button>
 
-            <button class="service" type="button" onclick="openService('plus')">
+            <button class="service" type="button" data-service="plus">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
               <span class="service__name">TamTam+</span>
               <span class="service__sub">Films, séries et VOD</span>
@@ -159,55 +130,6 @@
     </footer>
   </div>
 
-  <script>
-    function selectPlan(e,price){
-      e.preventDefault();
-      document.querySelectorAll('.card').forEach(c=>c.classList.remove('selected'));
-      document.getElementById('plan-'+price).classList.add('selected');
-      const summary = document.getElementById('summary');
-      let text='';
-      if(price===200) text='Forfait 200 FCFA — 24 heures. Vitesse : jusqu\'à 5 Mbps.';
-      if(price===500) text='Forfait 500 FCFA — 72 heures. Vitesse : jusqu\'à 10 Mbps.';
-      if(price===1000) text='Forfait 1000 FCFA — 7 jours. Vitesse : 10 à 20 Mbps selon couverture.';
-      summary.textContent = text + ' Entrez votre numéro et appuyez sur Payer.';
-      // store selected
-      window.selectedPlan = price;
-    }
-
-    function openService(name){
-      // Demo behaviour — in real integration this would redirect to the service with auth token
-      if(!window.selectedPlan){
-        alert('Sélectionnez d\'abord un forfait (200 / 500 / 1000 FCFA).');
-        return;
-      }
-      switch(name){
-        case 'tv':
-          alert('Ouverture TamTam TV — redirection vers la plateforme en streaming...');
-          break;
-        case 'radio':
-          alert('Ouverture TamTam Radio — lecture en cours...');
-          break;
-        case 'ads':
-          alert('Affichage des annonces locales...');
-          break;
-        case 'plus':
-          alert('Ouverture TamTam+ — catalogue VOD. (Simulé)');
-          break;
-      }
-    }
-
-    function payNow(){
-      const phone = document.getElementById('phone').value.trim();
-      if(!window.selectedPlan){ alert('Choisissez un forfait d\'abord.'); return; }
-      if(!phone || phone.length<8){ alert('Entrez un numéro Mobile Money valide.'); return; }
-      // Simulate payment flow
-      alert('Paiement simulé: ' + window.selectedPlan + ' FCFA demandé au ' + phone + '.\n(Implémentez l\'API Mobile Money côté serveur.)');
-    }
-
-    // init default selection
-    window.selectedPlan = 500;
-    document.getElementById('plan-500').classList.add('selected');
-    document.getElementById('summary').textContent = 'Forfait 500 FCFA — 72 heures. Vitesse : jusqu\'à 10 Mbps. Entrez votre numéro et appuyez sur Payer.';
-  </script>
+  <script src="/portal.js"></script>
 </body>
 </html>

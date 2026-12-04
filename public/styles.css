@@ -6,7 +6,7 @@
      3. Composants communs (badge, bouton, panneau, en-tête de section)
      4. En-tête & bandeau réseau
      5. Offres
-     6. Sélection & paiement
+     6. Sélection, paiement & résultat
      7. Services & support
      8. Pied de page & responsive
    ========================================================================== */
@@ -115,6 +115,7 @@ svg{display:block}
   transition:background var(--transition),color var(--transition),filter var(--transition),transform .12s ease;
 }
 .btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.6;cursor:not-allowed;transform:none}
 
 .btn--ghost{background:var(--color-surface-strong)}
 .btn--ghost:hover{background:rgba(255,255,255,.1)}
@@ -213,6 +214,16 @@ svg{display:block}
   gap:12px;
 }
 
+.plans-empty{
+  grid-column:1 / -1;
+  padding:26px;
+  border:1px dashed var(--color-border);
+  border-radius:var(--radius-md);
+  font-size:13px;
+  text-align:center;
+  color:var(--color-muted);
+}
+
 .card{
   display:flex;
   flex-direction:column;
@@ -295,7 +306,7 @@ svg{display:block}
 }
 .note strong{color:var(--color-text-soft)}
 
-/* 6. Sélection & paiement ------------------------------------------------- */
+/* 6. Sélection, paiement & résultat -------------------------------------- */
 .checkout{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -320,6 +331,67 @@ svg{display:block}
   border-color:rgba(255,107,53,.6);
   box-shadow:0 0 0 3px rgba(255,107,53,.15);
 }
+
+.form-error{margin-top:10px;font-size:12.5px;color:#ff9b9b}
+
+.result{
+  margin-top:14px;
+  padding:16px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(61,220,125,.3);
+  background:rgba(61,220,125,.07);
+}
+.result__head{display:flex;align-items:center;gap:10px}
+.result__check{
+  width:26px;height:26px;flex-shrink:0;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(61,220,125,.2);
+  color:#7ef0ab;
+  font-weight:700;
+}
+.result__title{font-size:14px;font-weight:700}
+.result__sub{margin-top:2px;font-size:12px;color:var(--color-muted)}
+.result__code-label{
+  margin-top:14px;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--color-muted);
+}
+.result__code{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:6px;
+  padding:12px 14px;
+  border:1px dashed rgba(61,220,125,.35);
+  border-radius:var(--radius-sm);
+  background:rgba(6,13,26,.6);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:.12em;
+  color:#b9ffd3;
+}
+.result__copy{
+  flex-shrink:0;
+  padding:6px 10px;
+  border:1px solid rgba(61,220,125,.35);
+  border-radius:8px;
+  background:transparent;
+  font:inherit;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0;
+  color:#b9ffd3;
+  cursor:pointer;
+}
+.result__copy:hover{background:rgba(61,220,125,.12)}
+.result__hint{margin-top:10px;font-size:12.5px;line-height:1.5;color:var(--color-text-soft)}
+.result__warn{margin-top:8px;font-size:12px;line-height:1.45;color:#ffc48a}
 
 /* 7. Services & support --------------------------------------------------- */
 .lower{
@@ -393,4 +465,5 @@ svg{display:block}
   .stats{grid-template-columns:minmax(0,1fr)}
   .header__meta{margin-left:0}
   .services__grid{grid-template-columns:minmax(0,1fr)}
+  .result__code{font-size:18px}
 }
