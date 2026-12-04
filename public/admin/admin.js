@@ -3,6 +3,7 @@ const state = {
   view: 'dashboard',
   ticketFilter: 'all',
   sessionFilter: 'active',
+  routerZoneId: null,
   zones: [],
   plans: [],
 };
@@ -32,6 +33,7 @@ const ERROR_LABELS = {
   zone_inactive: 'La zone de ce ticket n’est plus active.',
   unknown_ticket: 'Code de ticket inconnu.',
   missing_code: 'Saisissez un code de ticket.',
+  router_not_configured: 'Aucun routeur configuré pour cette zone.',
 };
 
 const $ = (selector, root = document) => root.querySelector(selector);
@@ -214,13 +216,24 @@ function statusTag(status) {
 
 /* Tableau de bord */
 async function viewDashboard() {
-  const data = await api('/api/stats');
+  const [data, active] = await Promise.all([
+    api('/api/stats'),
+    api('/api/tickets?status=active&limit=5'),
+  ]);
+
   $('#view').innerHTML = `
     <div class="stat-grid">
       ${stat('Revenu du jour', fmtMoney(data.today.revenue), `${data.today.tickets} ticket(s) vendu(s)`)}
       ${stat('Sessions actives', fmtNumber(data.activeSessions), 'clients connectés')}
       ${stat('Zones actives', fmtNumber(data.zones), 'hotspots en service')}
       ${stat('Forfaits actifs', fmtNumber(data.plans), 'au catalogue')}
+    </div>
+    <div class="panel">
+      <div class="panel__head">
+        <h2>Tickets actifs</h2>
+        <a class="link" href="#" data-goto="tickets">Gérer →</a>
+      </div>
+      <div class="table-wrap">${ticketsTable(active.tickets, true)}</div>
     </div>
     <div class="panel">
       <div class="panel__head">
@@ -594,7 +607,19 @@ function openTicketGenerator() {
 
 /* Sessions */
 async function viewSessions() {
-  const { sessions } = await api(`/api/sessions?status=${state.sessionFilter}`);
+  const [{ sessions }, { zones }] = await Promise.all([
+    api(`/api/sessions?status=${state.sessionFilter}`),
+    api('/api/zones'),
+  ]);
+  state.zones = zones;
+
+  if (!zones.some((zone) => zone.id === state.routerZoneId)) {
+    state.routerZoneId = zones.length ? zones[0].id : null;
+  }
+
+  const zoneOptions = zones
+    .map((zone) => `<option value="${zone.id}" ${zone.id === state.routerZoneId ? 'selected' : ''}>${esc(zone.name)}</option>`)
+    .join('');
 
   $('#view').innerHTML = `
     <div class="panel">
@@ -618,12 +643,80 @@ async function viewSessions() {
           </tbody>
         </table>
       </div>
+    </div>
+    <div class="panel">
+      <div class="panel__head">
+        <h2>Sessions MikroTik</h2>
+        <div class="panel__actions">
+          ${zones.length ? `<select class="select" id="router-zone" aria-label="Zone du routeur">${zoneOptions}</select>` : ''}
+          <button class="btn btn--ghost btn--sm" data-action="router-refresh">Actualiser</button>
+        </div>
+      </div>
+      <div id="router-sessions"><p class="loading">Chargement…</p></div>
     </div>`;
 
   $('#session-filter').addEventListener('change', (event) => {
     state.sessionFilter = event.target.value;
     navigate('sessions');
   });
+
+  const zoneSelect = $('#router-zone');
+  if (zoneSelect) {
+    zoneSelect.addEventListener('change', (event) => {
+      state.routerZoneId = Number(event.target.value);
+      loadRouterSessions(state.routerZoneId);
+    });
+  }
+
+  if (state.routerZoneId) loadRouterSessions(state.routerZoneId);
+  else $('#router-sessions').innerHTML = '<p class="loading">Aucune zone configurée.</p>';
+}
+
+async function loadRouterSessions(zoneId) {
+  const box = $('#router-sessions');
+  if (!box) return;
+  box.innerHTML = '<p class="loading">Interrogation du routeur…</p>';
+
+  try {
+    const data = await api(`/api/sessions/router?zone_id=${zoneId}`);
+    if (!data.configured) {
+      box.innerHTML = '<p class="loading">Aucun routeur configuré pour cette zone.</p>';
+      return;
+    }
+    if (!data.ok) {
+      box.innerHTML = `<p class="error">${esc(data.error || 'Routeur injoignable.')}</p>`;
+      return;
+    }
+    box.innerHTML = routerSessionsTable(data.sessions, zoneId);
+  } catch (error) {
+    box.innerHTML = `<p class="error">${esc(label(error))}</p>`;
+  }
+}
+
+function routerSessionsTable(sessions, zoneId) {
+  if (!sessions.length) {
+    return '<table class="table"><tbody><tr><td class="empty">Aucun client connecté sur le routeur.</td></tr></tbody></table>';
+  }
+
+  const rows = sessions.map((session) => `
+    <tr>
+      <td class="mono">${esc(session.user || '—')}</td>
+      <td class="mono">${esc(session.address || '—')}</td>
+      <td class="mono">${esc(session.mac || '—')}</td>
+      <td class="muted">${esc(session.profile || '—')}</td>
+      <td class="muted">${esc(session.uptime || '—')}</td>
+      <td>${fmtNumber(session.data_used_mb)} Mo</td>
+      <td>
+        <button class="btn btn--ghost btn--sm" data-action="router-disconnect"
+          data-zone="${zoneId}" data-id="${esc(session.id)}" data-user="${esc(session.user)}">Déconnecter</button>
+      </td>
+    </tr>`).join('');
+
+  return `
+    <table class="table">
+      <thead><tr><th>Utilisateur</th><th>Adresse</th><th>MAC</th><th>Profil</th><th>Temps</th><th>Données</th><th></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
 }
 
 function sessionRow(session) {
@@ -845,6 +938,28 @@ $('#view').addEventListener('click', async (event) => {
         const result = await api(`/api/sessions/${id}/end`, { method: 'POST' });
         routerToast(result.router, 'Session terminée.');
         return navigate('sessions');
+      }
+
+      case 'router-refresh':
+        if (!state.routerZoneId) return toast('Aucune zone configurée.', true);
+        return loadRouterSessions(state.routerZoneId);
+
+      case 'router-disconnect': {
+        const zoneId = Number(target.dataset.zone);
+        const user = target.dataset.user;
+        const confirmed = await confirmAction({
+          title: 'Déconnecter la session',
+          text: `Le client « ${user} » sera déconnecté du routeur.`,
+          okLabel: 'Déconnecter',
+        });
+        if (!confirmed) return;
+        const result = await api('/api/sessions/router/disconnect', {
+          method: 'POST',
+          body: JSON.stringify({ zone_id: zoneId, id: target.dataset.id, user }),
+        });
+        if (!result.ok) return toast(`Déconnexion impossible : ${result.error}`, true);
+        toast(result.ended ? 'Session déconnectée et clôturée.' : 'Session routeur déconnectée.');
+        return loadRouterSessions(zoneId);
       }
 
       case 'new-user':

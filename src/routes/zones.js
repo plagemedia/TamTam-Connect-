@@ -1,6 +1,7 @@
 const express = require('express');
 const db = require('../db');
 const mikrotik = require('../mikrotik');
+const routerConfig = require('../mikrotik-config');
 const { requireAdmin } = require('../auth');
 
 const router = express.Router();
@@ -18,7 +19,7 @@ function shape(zone) {
     is_active: Boolean(zone.is_active),
     plans_count: zone.plans_count,
     active_sessions: zone.active_sessions,
-    configured: Boolean(zone.router_host),
+    configured: routerConfig.isConfigured(zone),
   };
 }
 

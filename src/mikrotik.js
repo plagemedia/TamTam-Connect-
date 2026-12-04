@@ -4,24 +4,28 @@
  *
  * Ce module est le point d'entrée unique pour piloter une session hotspot :
  * autorisation, déconnexion, suppression et récupération du statut.
+ *
+ * Les paramètres de connexion viennent de la zone puis, à défaut, de la
+ * configuration MIKROTIK_* (voir src/mikrotik-config.js et .env.example).
  */
-const TIMEOUT_MS = 6000;
+const routerConfig = require('./mikrotik-config');
 
-function endpoint(zone) {
-  const port = zone.router_port || 80;
-  return `http://${zone.router_host}:${port}/rest`;
+function endpoint(settings) {
+  return `${settings.protocol}://${settings.host}:${settings.port}/rest`;
 }
 
 async function request(zone, method, path, body) {
-  if (!zone || !zone.router_host) {
+  const settings = routerConfig.routerSettings(zone);
+  if (!settings.host) {
     return { ok: false, configured: false, error: 'Aucun routeur configuré pour cette zone.' };
   }
+
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  const credentials = Buffer.from(`${zone.router_user || ''}:${zone.router_password || ''}`).toString('base64');
+  const timer = setTimeout(() => controller.abort(), settings.timeoutMs);
+  const credentials = Buffer.from(`${settings.user}:${settings.password}`).toString('base64');
 
   try {
-    const response = await fetch(endpoint(zone) + path, {
+    const response = await fetch(endpoint(settings) + path, {
       method,
       signal: controller.signal,
       headers: {
@@ -97,10 +101,18 @@ async function disconnectUser(zone, code) {
   return request(zone, 'POST', '/ip/hotspot/active/remove', { '.id': entry['.id'] });
 }
 
+/** Coupe une session active du routeur à partir de son identifiant `.id`. */
+async function disconnectActive(zone, id) {
+  if (!id) {
+    return { ok: false, configured: routerConfig.isConfigured(zone), error: 'Session routeur manquante.' };
+  }
+  return request(zone, 'POST', '/ip/hotspot/active/remove', { '.id': id });
+}
+
 /** Statut live d'une session : en ligne, adresse, MAC, temps de connexion, volume. */
 async function getSessionStatus(zone, code) {
   if (!code) {
-    return { ok: false, configured: Boolean(zone && zone.router_host), online: false, error: 'Code de ticket manquant.' };
+    return { ok: false, configured: routerConfig.isConfigured(zone), online: false, error: 'Code de ticket manquant.' };
   }
   const found = await request(zone, 'GET', `/ip/hotspot/active?user=${encodeURIComponent(code)}`);
   if (!found.ok) return { ...found, online: false };
@@ -121,6 +133,7 @@ async function listActive(zone) {
 const SESSION_COMMANDS = {
   authorize: (zone, payload) => createHotspotUser(zone, payload),
   disconnect: (zone, payload) => disconnectUser(zone, payload.code),
+  disconnect_active: (zone, payload) => disconnectActive(zone, payload.id),
   remove: (zone, payload) => removeHotspotUser(zone, payload.code),
   status: (zone, payload) => getSessionStatus(zone, payload.code),
 };
@@ -129,16 +142,18 @@ const SESSION_COMMANDS = {
 async function sendSessionCommand(zone, command, payload = {}) {
   const handler = SESSION_COMMANDS[command];
   if (!handler) {
-    return { ok: false, configured: Boolean(zone && zone.router_host), error: `Commande de session inconnue : ${command}` };
+    return { ok: false, configured: routerConfig.isConfigured(zone), error: `Commande de session inconnue : ${command}` };
   }
   return handler(zone, payload);
 }
 
 module.exports = {
   ping,
+  isConfigured: routerConfig.isConfigured,
   createHotspotUser,
   removeHotspotUser,
   disconnectUser,
+  disconnectActive,
   getSessionStatus,
   listActive,
   sendSessionCommand,

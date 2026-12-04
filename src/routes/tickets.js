@@ -75,7 +75,7 @@ router.post('/:id/revoke', async (req, res) => {
   if (!revoked) return res.status(404).json({ error: 'not_found' });
 
   let router = { configured: false };
-  if (revoked.zone && revoked.zone.router_host) {
+  if (revoked.zone && mikrotik.isConfigured(revoked.zone)) {
     router = await mikrotik.sendSessionCommand(revoked.zone, 'remove', { code: revoked.ticket.code });
     await mikrotik.sendSessionCommand(revoked.zone, 'disconnect', { code: revoked.ticket.code });
   }
@@ -90,7 +90,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
   db.prepare('DELETE FROM tickets WHERE id = ?').run(ticket.id);
 
   let router = { configured: false };
-  if (zone && zone.router_host) {
+  if (zone && mikrotik.isConfigured(zone)) {
     router = await mikrotik.sendSessionCommand(zone, 'remove', { code: ticket.code });
     await mikrotik.sendSessionCommand(zone, 'disconnect', { code: ticket.code });
   }

@@ -70,7 +70,7 @@ async function endSession(sessionId) {
 
   const zone = db.prepare('SELECT * FROM zones WHERE id = ?').get(session.zone_id);
   let router = { configured: false };
-  if (ticket && zone && zone.router_host) {
+  if (ticket && mikrotik.isConfigured(zone)) {
     router = await mikrotik.sendSessionCommand(zone, 'disconnect', { code: ticket.code });
   }
 
