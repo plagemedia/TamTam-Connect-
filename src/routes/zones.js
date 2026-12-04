@@ -91,7 +91,7 @@ router.delete('/:id', requireAdmin, (req, res) => {
 router.post('/:id/test', async (req, res) => {
   const zone = db.prepare('SELECT * FROM zones WHERE id = ?').get(req.params.id);
   if (!zone) return res.status(404).json({ error: 'not_found' });
-  res.json(await mikrotik.ping(zone));
+  res.json(await mikrotik.verifyConnection(zone));
 });
 
 module.exports = router;

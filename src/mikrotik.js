@@ -17,7 +17,11 @@ function endpoint(settings) {
 async function request(zone, method, path, body) {
   const settings = routerConfig.routerSettings(zone);
   if (!settings.host) {
-    return { ok: false, configured: false, error: 'Aucun routeur configuré pour cette zone.' };
+    return { ok: false, configured: false, error: 'Aucun routeur configuré pour cette zone (MIKROTIK_HOST ou zone).' };
+  }
+  if (!settings.user || !settings.password) {
+    const missing = routerConfig.missingSettings(zone);
+    return { ok: false, configured: false, error: `Identifiants routeur manquants : ${missing.join(', ')}.` };
   }
 
   const controller = new AbortController();
@@ -57,6 +61,29 @@ async function ping(zone) {
   if (!result.ok) return result;
   const info = result.data || {};
   return { ok: true, configured: true, board: info['board-name'], version: info.version, uptime: info.uptime };
+}
+
+/**
+ * Initialise le client avec la configuration `.env` (ou celle de la zone) et
+ * vérifie la connexion réelle au routeur. Appelé au démarrage par `index.js`
+ * sans bloquer l'ouverture du port, et par la route de test d'une zone.
+ */
+async function verifyConnection(zone) {
+  const info = routerConfig.connectionInfo(zone);
+  if (!info.configured) {
+    return { ok: false, configured: false, ...info, error: 'Aucun routeur par défaut : MIKROTIK_HOST est vide.' };
+  }
+  if (info.missing.length) {
+    return {
+      ok: false,
+      configured: false,
+      ...info,
+      error: `Identifiants routeur manquants : ${info.missing.join(', ')}.`,
+    };
+  }
+
+  const result = await ping(zone);
+  return { ...result, host: info.host, port: info.port, protocol: info.protocol };
 }
 
 /** Normalise une entrée `/ip/hotspot/active` en statut de session lisible. */
@@ -149,7 +176,9 @@ async function sendSessionCommand(zone, command, payload = {}) {
 
 module.exports = {
   ping,
+  verifyConnection,
   isConfigured: routerConfig.isConfigured,
+  connectionInfo: routerConfig.connectionInfo,
   createHotspotUser,
   removeHotspotUser,
   disconnectUser,
