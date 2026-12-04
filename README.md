@@ -3,9 +3,15 @@ Le projet TamTam Connect est le portail officiel de notre wifi zone basé a gran
 
 ## Développement
 
-- `npm install && npm run dev` — portail captif sur http://localhost:3000, administration sur `/admin`.
-- `npm start` — démarrage sans rechargement automatique.
+- `npm install && npm run dev` — API Node en rechargement automatique.
+- `npm run dev:portal` — portail FastAPI en rechargement automatique sur http://localhost:3000.
+- `npm start` — démarrage de l'API sans rechargement (production).
+- `npm run start:portal` — démarrage du portail FastAPI sans rechargement (production).
 - `npm test` — tests unitaires du middleware de rôles (`test/auth.test.js`).
+
+En production, les deux processus tournent séparément : le portail FastAPI expose
+le port public et relaie `/api/*` vers l'API Node (`API_URL`). `SESSION_SECRET`
+(16 caractères minimum) est obligatoire, sinon l'API refuse de démarrer.
 
 ## Interface du portail (Python)
 

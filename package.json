@@ -2,11 +2,15 @@
   "name": "tamtam-connect",
   "version": "1.0.0",
   "private": true,
-  "description": "Plateforme de gestion des hotspots Wi-Fi Tam-Tam Connect",
+  "description": "Plateforme de gestion des hotspots Wi-Fi Tam-Tam Connect — API Node.js et portail captif FastAPI",
   "main": "index.js",
+  "type": "commonjs",
   "scripts": {
     "start": "node index.js",
+    "start:api": "node index.js",
+    "start:portal": "python -m uvicorn main:app --app-dir portal --host 0.0.0.0 --port 3000",
     "dev": "node --watch index.js",
+    "dev:portal": "python -m uvicorn main:app --app-dir portal --host 0.0.0.0 --port 3000 --reload --reload-dir portal",
     "test": "node --test"
   },
   "engines": {
